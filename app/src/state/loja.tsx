@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { aplicar, estadoInicial, migrar, reducer, visualDoPerfil, type Acao, type Aluno, type Estado } from '../domain/estado';
 import { permite, type Sessao } from '../domain/permissoes';
 import type { Visual } from '../domain/catalogo';
+import { DEMO_ESTATICA, pilotoEstatico } from './pilotoEstatico';
 
 const VISUAL_PADRAO: Visual = {};
 
@@ -9,6 +10,7 @@ interface RespostaSessao { conta: Sessao | null; alunos?: Aluno[] }
 interface NovoAluno { aluno: Aluno; usuario: string; senha: string }
 
 async function apiPiloto<T>(rota: string, dados?: object): Promise<T> {
+  if (DEMO_ESTATICA) return pilotoEstatico(rota, dados as Record<string, unknown> | undefined) as Promise<T>;
   const resposta = await fetch('./api/piloto/' + rota, dados
     ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) }
     : { cache: 'no-store' });

@@ -363,6 +363,11 @@ html, body { overflow-x: clip; } /* a faixa inclinada usa 100vw, que inclui a ba
 .acesso-identidade { font-size: .875rem; }
 .pagina-entrar { width: min(100%, 33rem); margin-inline: auto; }
 .pagina-entrar .campo { margin-block: 1rem; }
+.entrar-atalhos { margin-top: 32px; padding-top: 24px; border-top: 2px solid var(--tinta); }
+.entrar-atalhos h2 { font-size: 1.25rem; margin: 0 0 12px; }
+.entrar-atalhos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.entrar-atalhos li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.entrar-atalhos li span { color: var(--apoio); font-size: 0.875rem; }
 .la-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms ease; }
 .la-canvas.visivel { opacity: 1; }
 .la-toque { position: absolute; inset: 10% 18% 4%; border: 0; background: transparent; border-radius: 40%; cursor: pointer; z-index: 3; }

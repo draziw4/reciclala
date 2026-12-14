@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useLoja } from '../state/loja';
 import { Botao } from '../components/Comum';
+import { DEMO_ESTATICA, SENHA_DEMO } from '../state/pilotoEstatico';
+
+const ATALHOS = [
+  { usuario: 'bia', rotulo: 'Bia', papel: 'Estudante: guarda-roupa e pontos próprios' },
+  { usuario: 'caio', rotulo: 'Caio', papel: 'Representante: coletas, caixa e alunos' },
+  { usuario: 'nina', rotulo: 'Nina', papel: 'Docente: confere as pesagens' },
+];
 
 export function Entrar() {
   const { conta, entrar } = useLoja();
@@ -23,7 +30,19 @@ export function Entrar() {
           {erro && <p className="erro" role="alert">{erro}</p>}
           <Botao type="submit" ocupado={ocupado} textoOcupado="Entrando…">Entrar</Botao>
         </form>}
-      <p className="nota">Demonstração local: <strong>bia</strong> (aluna), <strong>caio</strong> (representante) e <strong>nina</strong> (professora). A senha de teste é <code>reciclala-demo</code>.</p>
+      {!conta && DEMO_ESTATICA && <div className="entrar-atalhos">
+        <h2>Ou escolha um papel</h2>
+        <ul>{ATALHOS.map(a => <li key={a.usuario}>
+          <Botao variante="secundario" disabled={ocupado} onClick={async () => {
+            setOcupado(true); setErro('');
+            try { await entrar(a.usuario, SENHA_DEMO); location.hash = '#/'; }
+            catch (err) { setErro((err as Error).message); setOcupado(false); }
+          }}>Entrar como {a.rotulo}</Botao>
+          <span>{a.papel}</span>
+        </li>)}</ul>
+        <p className="nota">Demonstração pública: a sessão, as coletas e os acessos criados ficam só neste navegador.</p>
+      </div>}
+      {!DEMO_ESTATICA && <p className="nota">Demonstração local: <strong>bia</strong> (aluna), <strong>caio</strong> (representante) e <strong>nina</strong> (professora). A senha de teste é <code>reciclala-demo</code>.</p>}
     </div>
   </section>;
 }

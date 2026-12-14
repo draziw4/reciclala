@@ -57,7 +57,7 @@ npm run build      # gera dist/ (abrir com npm run preview)
 
 ## Contas no ambiente local
 
-Rode `npm run dev` e use **Entrar**. Contas: `bia` (aluna), `caio` (representante), `nina` (professora). Senha fictícia: `reciclala-demo`. A sessão vem do servidor local e termina no logout ou quando o servidor reinicia. O build estático sem o servidor não oferece login. Sessões e autorização da interface são para a demonstração: pesos, pontos, perfis equipados e caixa continuam no localStorage, sem sincronização entre dispositivos. Não use dados de alunos reais, nem publique essas credenciais. Para produção, mantenha identidade, dados e autorização no backend da escola.
+Rode `npm run dev` e use **Entrar**. Contas: `bia` (aluna), `caio` (representante), `nina` (professora). Senha fictícia: `reciclala-demo`. A sessão vem do servidor local e termina no logout ou quando o servidor reinicia. O build estático sem o servidor não oferece login, exceto com `VITE_DEMO_ESTATICA=1`: nesse modo, usado na demo do GitHub Pages, a sessão e os acessos criados ficam no navegador (`src/state/pilotoEstatico.ts`) e a tela Entrar oferece atalhos por papel. Não é autenticação. Sessões e autorização da interface são para a demonstração: pesos, pontos, perfis equipados e caixa continuam no localStorage, sem sincronização entre dispositivos. Não use dados de alunos reais, nem publique essas credenciais. Para produção, mantenha identidade, dados e autorização no backend da escola.
 
 ### Cadastrar um aluno no piloto
 

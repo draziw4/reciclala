@@ -2,6 +2,8 @@
 
 Uma turma de escola transforma o peso dos recicláveis em progresso numa trilha ilustrada, e a receita da venda em decisões coletivas, como as camisas do interclasse. O mascote é o **Lá**, uma lixeira vermelha de boné e tênis.
 
+**Demo ao vivo:** https://draziw4.github.io/reciclala/ — entre como Bia, Caio ou Nina para ver cada papel. Os dados ficam só no seu navegador.
+
 ![Referência visual da Reciclalá: as duas ilhas, as poses do Lá e a paleta](Referencia-Visual-Reciclala.jpg)
 
 ## O que há aqui
