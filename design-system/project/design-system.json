@@ -22,7 +22,8 @@
     "Mascote",
     "Marca",
     "Mapa",
-    "Efeitos"
+    "Efeitos",
+    "Guarda-roupa"
   ],
   "assetGroups": {
     "Mascote": {
@@ -154,6 +155,56 @@
           "type": "image/svg+xml"
         }
       }
+    },
+    "Guarda-roupa": {
+      "name": "Guarda-roupa",
+      "tile": "s",
+      "order": [
+        "jaqueta-folha.png",
+        "regata-quadra.png",
+        "fone-uva.png",
+        "oculos-sol.png",
+        "tenis-sol.png",
+        "tenis-menta.png"
+      ],
+      "files": {
+        "jaqueta-folha.png": {
+          "name": "jaqueta-folha.png",
+          "blob": "e1c3c7657027df263bc66635508a0941",
+          "size": 8201,
+          "type": "image/png"
+        },
+        "regata-quadra.png": {
+          "name": "regata-quadra.png",
+          "blob": "7bf5728da101c29ae323a4dcbf530a02",
+          "size": 6186,
+          "type": "image/png"
+        },
+        "fone-uva.png": {
+          "name": "fone-uva.png",
+          "blob": "2e97c4bb66a9a090e60a9c3d87c82b37",
+          "size": 5370,
+          "type": "image/png"
+        },
+        "oculos-sol.png": {
+          "name": "oculos-sol.png",
+          "blob": "b93d92abb57bd7f3c06003e26f121969",
+          "size": 2242,
+          "type": "image/png"
+        },
+        "tenis-sol.png": {
+          "name": "tenis-sol.png",
+          "blob": "622346eb6905986a45f865e786eedf75",
+          "size": 5311,
+          "type": "image/png"
+        },
+        "tenis-menta.png": {
+          "name": "tenis-menta.png",
+          "blob": "4d21d4c9b5794e32434bf0738541c3dd",
+          "size": 4873,
+          "type": "image/png"
+        }
+      }
     }
   },
   "blobs": {},
@@ -163,8 +214,8 @@
   },
   "lastChange": {
     "by": "Claude",
-    "at": "2026-12-10T16:43:52Z",
+    "at": "2026-12-11T12:22:00Z",
     "via": "Claude Code",
-    "note": "Botao: animação de desenho animado (gelatina, achatada, quique e puf)"
+    "note": "Kit v3: Carteira, Peca, FaseConquistada e Falha; miniaturas do guarda-roupa"
   }
 }

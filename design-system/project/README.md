@@ -89,3 +89,7 @@ Cabeçalho: `avatar.svg` (40 px; 32 px no celular) + “Reciclalá” com o pont
 - **ResumoCaixa** — saldo, reservado e livre.
 - **Projeto** — meta, reservado, já gasto e quanto falta.
 - **Certificado** — turma, escola, conquista, kg, data e emissor, com selo de demonstração.
+- **Carteira** — saldo de pontos de um apelido, ao lado dos pontos e do caixa da turma; sem ranking.
+- **Peca** — item do guarda-roupa: provar grátis, comprar e vestir uma vez, “Faltam N pts” sem saldo.
+- **FaseConquistada** — cartão da chegada a um marco, com pontos da turma e a nova missão.
+- **Falha** — o que continua salvo, o que conferir antes de reenviar e “Tentar de novo”.

@@ -36,8 +36,24 @@ export declare function Projeto(props: ProjetoProps): React.ReactElement;
 export interface CertificadoProps { turma: string; escola: string; conquista: string; gramas: number; data: string; emissor: string; demonstracao?: boolean; medalha?: string }
 export declare function Certificado(props: CertificadoProps): React.ReactElement;
 
+/** Valores em pontos inteiros; caixa em centavos. Mostra o saldo de um apelido, nunca um ranking. */
+export interface CarteiraProps { apelido: string; saldo: number; pontosTurma: number; caixa?: number }
+export declare function Carteira(props: CarteiraProps): React.ReactElement;
+
+/** a_venda: mostra "Comprar e vestir" (ou "Faltam N pts" se o saldo não cobre). comprada: "Vestir". em_uso: "Em uso". podeComprar=false (modo leitura): só "Provar". */
+export interface PecaProps { nome: string; preco: number; miniatura: string; situacao?: 'a_venda' | 'comprada' | 'em_uso'; saldo?: number; provando?: boolean; podeComprar?: boolean }
+export declare function Peca(props: PecaProps): React.ReactElement;
+
+/** fases > 1 quando uma entrega grande atravessa vários marcos. ultima troca o título por "Trilha concluída!" e mostra "Ver certificado". */
+export interface FaseConquistadaProps { numero: number; nome: string; pontos: number; missao?: string; fases?: number; ultima?: boolean; icone?: string }
+export declare function FaseConquistada(props: FaseConquistadaProps): React.ReactElement;
+
+/** pendente: o que a pessoa deve conferir antes de tentar de novo. */
+export interface FalhaProps { titulo?: string; pendente?: string; mascote?: string }
+export declare function Falha(props: FalhaProps): React.ReactElement;
+
 declare global {
   interface Window {
-    Reciclala: { Botao: typeof Botao; Selo: typeof Selo; SeloSituacao: typeof SeloSituacao; Campo: typeof Campo; Progresso: typeof Progresso; MarcoFase: typeof MarcoFase; Coleta: typeof Coleta; ResumoCaixa: typeof ResumoCaixa; Projeto: typeof Projeto; Certificado: typeof Certificado };
+    Reciclala: { Botao: typeof Botao; Selo: typeof Selo; SeloSituacao: typeof SeloSituacao; Campo: typeof Campo; Progresso: typeof Progresso; MarcoFase: typeof MarcoFase; Coleta: typeof Coleta; ResumoCaixa: typeof ResumoCaixa; Projeto: typeof Projeto; Certificado: typeof Certificado; Carteira: typeof Carteira; Peca: typeof Peca; FaseConquistada: typeof FaseConquistada; Falha: typeof Falha };
   }
 }

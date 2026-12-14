@@ -78,3 +78,37 @@ body { margin: 0; font-family: var(--font-body); font-size: 16px; line-height: 1
   .rl-btn:active:not(:disabled) { scale: none; }
   .rl-btn.rl-boing::after { display: none; }
 }
+
+/* ---------- Guarda-roupa, chegada e falha ---------- */
+.rl-sem-respiro { padding: 0; }
+.rl-carteira { display: flex; flex-wrap: wrap; gap: var(--espaco-8); margin: 0; }
+.rl-carteira-item { border: 2px solid var(--tinta); border-radius: 16px; padding: var(--espaco-8) var(--espaco-16); background: var(--papel); min-width: 120px; }
+.rl-carteira-destaque { background: var(--sol); box-shadow: var(--sombra-destaque); }
+.rl-carteira dt { font-size: 14px; }
+.rl-carteira dd { margin: 0; font: 800 22px/1.2 var(--font-display); }
+
+.rl-peca { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--espaco-12); align-items: center; border-top: 1px solid var(--linha); padding: var(--espaco-12) 0; }
+.rl-peca img { width: 72px; height: 72px; object-fit: contain; border-radius: 16px; background: var(--trilho); }
+.rl-peca.rl-provando img { background: var(--agua); }
+.rl-peca h3 { font: 700 18px/1.2 var(--font-body); margin: 0; }
+.rl-peca small { color: var(--apoio); font-size: 14px; }
+.rl-peca-acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-8); margin-top: var(--espaco-8); }
+.rl-peca-acoes button { min-height: 44px; padding: 8px 14px; font: 700 14px/1.15 var(--font-body); border: 2px solid var(--tinta); border-radius: var(--raio-campo); background: var(--papel); color: var(--tinta); cursor: pointer; }
+.rl-peca-acoes button[aria-pressed='true'] { background: var(--tinta); color: var(--papel); }
+.rl-peca-acoes .rl-adquirir { background: var(--acao); color: var(--branco); box-shadow: 2px 2px 0 var(--tinta); }
+.rl-peca-acoes .rl-adquirir:disabled { background: var(--trilho); color: var(--apoio); border-color: var(--linha); box-shadow: none; cursor: default; }
+.rl-peca-acoes button:active:not(:disabled) { translate: 0 2px; }
+
+.rl-conquista { width: min(340px, 100%); background: var(--papel); border: 3px solid var(--tinta); border-radius: var(--raio-cartao); box-shadow: 6px 6px 0 var(--tinta); padding: var(--espaco-24) var(--espaco-16); text-align: center; display: grid; justify-items: center; gap: 6px; box-sizing: border-box; }
+.rl-conquista h3 { font: 800 32px/1 var(--font-display); margin: 4px 0 0; letter-spacing: -.03em; }
+.rl-conquista-nome { margin: 0; font-weight: 700; font-size: 18px; color: var(--acao); }
+.rl-conquista-pontos { margin: 4px 0; }
+.rl-conquista-pontos strong { font: 800 40px/1 var(--font-display); display: block; }
+.rl-conquista-missao { margin: 0 0 6px; font-size: 14px; text-align: left; background: var(--agua); border: 2px solid var(--tinta); border-radius: var(--raio-campo); padding: var(--espaco-8) var(--espaco-12); }
+@media (prefers-reduced-motion: no-preference) { .rl-conquista { animation: rl-entrar-cartao .45s cubic-bezier(.34, 1.56, .64, 1) both; } }
+@keyframes rl-entrar-cartao { from { scale: .6; opacity: 0; rotate: -4deg; } to { scale: 1; opacity: 1; rotate: 0deg; } }
+
+.rl-falha { display: grid; grid-template-columns: auto 1fr; gap: var(--espaco-24); align-items: center; max-width: 720px; padding: var(--espaco-32); background: var(--papel); border: 2px solid var(--tinta); border-radius: var(--raio-cartao); box-shadow: var(--sombra-destaque); }
+.rl-falha h2 { font: 800 32px/1.1 var(--font-display); margin: 0 0 var(--espaco-8); }
+.rl-falha p { margin: 0 0 var(--espaco-16); }
+@media (max-width: 560px) { .rl-falha { grid-template-columns: 1fr; padding: var(--espaco-16); } .rl-falha img { width: 104px; height: 104px; } }
