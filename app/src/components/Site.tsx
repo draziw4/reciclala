@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { irPara } from '../paginas/Entrada';
 import { useLoja } from '../state/loja';
+import { AcessoConta } from './Conta';
 
 /** Na mesma ordem da página. “Trilha” fica reservado para o app; a seção da landing é “A ilha”. */
 export const SECOES = [
@@ -76,6 +77,7 @@ export function SiteCabecalho({ rota }: { rota: string }) {
             <li><a href="#/escolas" aria-current={rota === 'escolas' ? 'page' : undefined}>Para escolas</a></li>
           </ul>
           <div className="site-acoes">
+            <AcessoConta />
             {estado.turma.cadastradaEm ? (
               <a className="btn btn-secundario" href="#/trilha">Ver a trilha da turma</a>
             ) : (

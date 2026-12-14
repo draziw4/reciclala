@@ -1,16 +1,27 @@
+import { useEffect, useRef } from 'react';
 import { CAMPANHA } from '../domain/campanha';
 import { useLoja } from '../state/loja';
+import { AcessoConta } from './Conta';
 
 export const ROTAS = [
   { id: 'trilha', nome: 'Trilha' },
   { id: 'coletas', nome: 'Coletas' },
+  { id: 'alunos', nome: 'Alunos' },
   { id: 'armario', nome: 'Guarda-roupa' },
   { id: 'caixa', nome: 'Caixa' },
   { id: 'conquistas', nome: 'Conquistas' },
 ] as const;
 
 export function Cabecalho({ rota }: { rota: string }) {
-  const { estado, modo, setModo, anunciar } = useLoja();
+  const { estado, podeEditar, podeConferir } = useLoja();
+  const nav = useRef<HTMLElement>(null);
+  // no celular a barra rola de lado: mantém a aba atual à vista
+  useEffect(() => {
+    const atual = nav.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    const barra = nav.current;
+    if (!atual || !barra || barra.scrollWidth <= barra.clientWidth) return;
+    barra.scrollLeft = atual.offsetLeft - (barra.clientWidth - atual.offsetWidth) / 2;
+  }, [rota]);
   return (
     <header className="cabecalho">
       <div className="cabecalho-linha">
@@ -22,11 +33,12 @@ export function Cabecalho({ rota }: { rota: string }) {
           <span className="turma-nome">{estado.turma.nome}</span>
           <span className="turma-escola">{estado.turma.escola}{CAMPANHA.demo ? ' · Demo' : ''}</span>
         </div>
+        <AcessoConta />
       </div>
       <div className="cabecalho-linha cabecalho-baixo">
-        <nav aria-label="Navegação da turma">
+        <nav ref={nav} aria-label="Navegação da turma">
           <ul>
-            {ROTAS.map(r => (
+            {ROTAS.filter(r => r.id !== 'alunos' || podeEditar || podeConferir).map(r => (
               <li key={r.id}>
                 <a href={`#/${r.id}`} aria-current={rota.startsWith(r.id) || (r.id === 'conquistas' && rota.startsWith('certificado')) ? 'page' : undefined}>
                   {r.nome}
@@ -35,24 +47,6 @@ export function Cabecalho({ rota }: { rota: string }) {
             ))}
           </ul>
         </nav>
-        <fieldset className="modo">
-          <legend>Visualização (simulada)</legend>
-          {(['leitura', 'representante'] as const).map(m => (
-            <label key={m}>
-              <input
-                type="radio"
-                name="modo"
-                value={m}
-                checked={modo === m}
-                onChange={() => {
-                  setModo(m);
-                  anunciar(m === 'leitura' ? 'Modo leitura coletiva: os controles de registro foram ocultados.' : 'Modo representante: controles de registro disponíveis.');
-                }}
-              />
-              <span>{m === 'leitura' ? 'Leitura coletiva' : 'Representante'}</span>
-            </label>
-          ))}
-        </fieldset>
       </div>
     </header>
   );

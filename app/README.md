@@ -23,7 +23,7 @@ npm run build      # gera dist/ (abrir com npm run preview)
 - `src/paginas/Armario.tsx` — Guarda-roupa (`#/armario`): perfil, saldo individual, provador, comprar e vestir.
 - `src/components/Ilha.tsx` — mapa, marcos e travessia do Lá em sprites (marcha, corrida, salto, pouso e comemoração) com o visual do perfil escolhido.
 - `src/paginas/` — Entrada (landing), Escolas (página para a coordenação), Cadastro, Trilha, Coletas, Caixa, Conquistas e Certificado.
-- `src/tres/cenaLa.ts` + `src/components/La3D.tsx` — o Lá em 3D (three.js + `public/modelo/la.glb`), carregado sob demanda. Segue o ponteiro, caminha com a rolagem (clipe Caminhar), gira de costas ao sair do hero e pula ao toque (clipe Subir de fase). Sem WebGL ou enquanto carrega, mostra `saudacao.png`; com movimento reduzido, fica parado.
+- `src/tres/cenaLa.ts` e `src/components/La3D.tsx` carregam `public/modelo/la-hero.glb` sob demanda. A chegada automática passa para a respiração. A cabeça acompanha o ponteiro. A rolagem controla a passada nos dois sentidos. Toque, clique ou Enter ativam o salto. A cena usa o visual do aluno ativo e pausa fora da tela. Com movimento reduzido, o navegador usa o sprite estático. A fonte editável está em `../blender/La-Hero.blend`.
 - `src/components/Site.tsx` — cabeçalho do site (menu recolhível abaixo de 1024 px) e rodapé.
 
 ## Roteiro de teste manual
@@ -54,3 +54,13 @@ npm run build      # gera dist/ (abrir com npm run preview)
 | Idempotência por id da coleta | Servidor aplicar cada confirmação uma única vez pelo id |
 | Perfis fictícios, saldo individual, compras e visual salvos no navegador | Contas de alunos, atribuição da entrega, autorização e saldo no servidor; compra como transação idempotente |
 | Preços das peças e taxa como parâmetros da campanha | Catálogo e preços definidos pela escola por campanha |
+
+## Contas no ambiente local
+
+Rode `npm run dev` e use **Entrar**. Contas: `bia` (aluna), `caio` (representante), `nina` (professora). Senha fictícia: `reciclala-demo`. A sessão vem do servidor local e termina no logout ou quando o servidor reinicia. O build estático sem o servidor não oferece login. Sessões e autorização da interface são para a demonstração: pesos, pontos, perfis equipados e caixa continuam no localStorage, sem sincronização entre dispositivos. Não use dados de alunos reais, nem publique essas credenciais. Para produção, mantenha identidade, dados e autorização no backend da escola.
+
+### Cadastrar um aluno no piloto
+
+Entre como Caio ou Nina e abra **Alunos**. Informe um apelido fictício e guarde o usuário e a senha mostrados no cadastro; a senha não é exibida de novo nem gravada em texto. O novo aluno passa a aparecer no formulário de coleta. Abra uma sessão com o usuário gerado para usar seu guarda-roupa.
+
+Cada porta do servidor local tem seu próprio cadastro de acessos; o arquivo local com hashes fica fora do projeto. Os acessos permanecem após reiniciar o servidor. **Reiniciar demonstração** limpa coletas, pontos e peças do navegador, mas não apaga os acessos. Este piloto ainda atende uma turma por ambiente. Para uma escola com várias turmas e dispositivos, transfira também coletas, caixa, carteiras e vínculos para um backend com autorização.

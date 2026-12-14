@@ -114,6 +114,17 @@ export function FormColeta({ compacto, corrigir, aoConcluir }: { compacto?: bool
   );
 }
 
+/**
+ * Depois da conferência o controle some. O foco vai para a linha da coleta (em Coletas)
+ * ou para o nome da fase (na Trilha), para quem usa teclado não voltar ao topo da página.
+ */
+function focarAposConferir(id: string) {
+  requestAnimationFrame(() => {
+    const alvo = document.getElementById(`coleta-${id}`) ?? document.getElementById('fase-nome');
+    if (alvo) { alvo.setAttribute('tabindex', '-1'); alvo.focus(); }
+  });
+}
+
 /** Controle de conferência separado, apenas na demonstração. */
 export function ConferenciaDemo({ coleta }: { coleta: Coleta }) {
   const { estado } = useLoja();
@@ -134,7 +145,7 @@ export function ConferenciaDemo({ coleta }: { coleta: Coleta }) {
             variante="secundario"
             ocupado={envio.enviando}
             textoOcupado="Confirmando…"
-            onClick={() => envio.executar({ tipo: 'conferir', id: coleta.id, resultado: 'confirmada', agora: agora() }, `Coleta de ${kg} confirmada · ${t}.`, `A confirmação de ${kg} ficou pendente.`)}
+            onClick={() => envio.executar({ tipo: 'conferir', id: coleta.id, resultado: 'confirmada', agora: agora() }, `Coleta de ${kg} confirmada · ${t}.`, `A confirmação de ${kg} ficou pendente.`, () => focarAposConferir(coleta.id))}
           >
             Confirmar {kg}
           </Botao>
@@ -151,6 +162,7 @@ export function ConferenciaDemo({ coleta }: { coleta: Coleta }) {
               { tipo: 'conferir', id: coleta.id, resultado: 'precisa_ajuste', observacao: obs.trim() || 'Conferir a pesagem.', agora: agora() },
               `Coleta de ${kg} marcada como “Precisa de ajuste” · ${t}.`,
               'O pedido de ajuste ficou pendente.',
+              () => focarAposConferir(coleta.id),
             );
           }}
         >
@@ -172,7 +184,7 @@ export function LinhaColeta({ coleta, demo }: { coleta: Coleta; demo: boolean })
   const quem = nomeDoAluno(estado, coleta.aluno);
   const [corrigindo, setCorrigindo] = useState(false);
   return (
-    <li className={`coleta coleta-${coleta.situacao}`}>
+    <li id={`coleta-${coleta.id}`} className={`coleta coleta-${coleta.situacao}`}>
       <div className="coleta-topo">
         <div>
           <strong className="coleta-peso num">{formatarKg(coleta.gramas)}</strong>

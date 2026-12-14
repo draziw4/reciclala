@@ -10,3 +10,6 @@ app/dist/
 
 # Configuração local do Claude Code (pode conter permissões pessoais)
 .claude/settings.local.json
+
+# Notas locais do Impeccable (contêm caminhos da máquina)
+app/.impeccable/critique/

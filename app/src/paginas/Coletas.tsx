@@ -48,7 +48,7 @@ function Regras() {
 }
 
 export function Coletas() {
-  const { estado, podeEditar } = useLoja();
+  const { estado, podeEditar, podeConferir } = useLoja();
   const lista = [...estado.coletas].sort((a, b) => (b.data + b.registradaEm).localeCompare(a.data + a.registradaEm));
 
   return (
@@ -87,7 +87,7 @@ export function Coletas() {
             </Vazio>
           ) : (
             <ul className="lista-coletas">
-              {lista.map(c => <LinhaColeta key={c.id} coleta={c} demo={CAMPANHA.demo && podeEditar} />)}
+              {lista.map(c => <LinhaColeta key={c.id} coleta={c} demo={CAMPANHA.demo && podeConferir} />)}
             </ul>
           )}
         </section>

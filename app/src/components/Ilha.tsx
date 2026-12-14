@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ancora, CAMPANHA, type Mapa, type Ponto } from '../domain/campanha';
-import { visualDoPerfil } from '../domain/estado';
 import { ATLAS } from '../movimento/atlas';
 import { Sprite, type SpriteControle } from '../movimento/Sprite';
 import { useLoja, useMidia } from '../state/loja';
@@ -82,7 +81,7 @@ interface Props {
  * - Movimento reduzido: o Lá aparece no destino e o cartão mostra o valor final, sem animação.
  */
 export function Ilha({ fase, pontos: pts, selecionada, onSelecionar }: Props) {
-  const { estado, despachar, anunciar } = useLoja();
+  const { estado, visualAtivo, despachar, anunciar } = useLoja();
   const largo = useMidia('(min-width: 768px)');
   const reduzido = useMidia('(prefers-reduced-motion: reduce)');
   const mapa = CAMPANHA.maps[largo ? 'desktop' : 'celular'];
@@ -250,7 +249,7 @@ export function Ilha({ fase, pontos: pts, selecionada, onSelecionar }: Props) {
           })}
           <div ref={jogador} className="jogador" style={{ left: pos[0] + '%', top: pos[1] + '%' }}>
             <button type="button" className="jogador-toque" onClick={pular} disabled={andando} aria-label="Fazer o Lá pular">
-              <Sprite ref={boneco} visual={visualDoPerfil(estado)} />
+              <Sprite ref={boneco} visual={visualAtivo} />
             </button>
           </div>
           {faiscas > 0 && (

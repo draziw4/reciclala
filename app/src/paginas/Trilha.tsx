@@ -8,7 +8,7 @@ import { Ilha } from '../components/Ilha';
 import { useLoja } from '../state/loja';
 
 export function Trilha() {
-  const { estado, podeEditar } = useLoja();
+  const { estado, podeEditar, podeConferir, perfilAtivo } = useLoja();
   const [selecionada, setSelecionada] = useState<number | null>(null);
   const stages = CAMPANHA.stages;
   const f = faseAtual(estado);
@@ -24,7 +24,7 @@ export function Trilha() {
           <h1 id="titulo-pagina" tabIndex={-1}>Ilha da coleta</h1>
         </div>
         <div className="cabeca-selos">
-          <a className="selo selo-papel selo-link" href="#/armario">Lá de {nomeDoAluno(estado, estado.perfil)} · trocar visual</a>
+          {perfilAtivo && <a className="selo selo-papel selo-link" href="#/armario">Lá de {nomeDoAluno(estado, perfilAtivo)} · trocar visual</a>}
           <Selo tom="papel">{estado.taxa} pontos por kg</Selo>
         </div>
       </div>
@@ -67,10 +67,11 @@ export function Trilha() {
             <>
               <h3 className="sub">Registrar coleta da {estado.turma.nome}</h3>
               <FormColeta compacto />
-              {pendentes.map(c => <ConferenciaDemo key={c.id} coleta={c} />)}
               <p className="nota">Material e data completos ficam em <a href="#/coletas">Coletas</a>.</p>
             </>
           ) : null}
+
+          {podeConferir && pendentes.map(c => <ConferenciaDemo key={c.id} coleta={c} />)}
 
           {cert && (
             <a className="btn btn-secundario certificado-link" href={`#/certificado/${cert.id}`}>Ver certificado</a>

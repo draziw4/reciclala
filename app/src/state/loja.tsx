@@ -1,14 +1,25 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
-import { aplicar, estadoInicial, migrar, reducer, type Acao, type Estado } from '../domain/estado';
+import { aplicar, estadoInicial, migrar, reducer, visualDoPerfil, type Acao, type Aluno, type Estado } from '../domain/estado';
+import { permite, type Sessao } from '../domain/permissoes';
+import type { Visual } from '../domain/catalogo';
 
-/**
- * Simulação local: o estado vive no navegador (localStorage).
- * Modos "leitura" e "representante" são uma simulação de permissões, não autenticação.
- */
-export type Modo = 'leitura' | 'representante';
+const VISUAL_PADRAO: Visual = {};
+
+interface RespostaSessao { conta: Sessao | null; alunos?: Aluno[] }
+interface NovoAluno { aluno: Aluno; usuario: string; senha: string }
+
+async function apiPiloto<T>(rota: string, dados?: object): Promise<T> {
+  const resposta = await fetch('./api/piloto/' + rota, dados
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) }
+    : { cache: 'no-store' });
+  if (!resposta.headers.get('Content-Type')?.includes('application/json'))
+    throw new Error('A conta de teste precisa do servidor local da Reciclalá.');
+  const payload = await resposta.json() as T & { erro?: string };
+  if (!resposta.ok) throw new Error(payload.erro ?? 'Não foi possível acessar a conta.');
+  return payload;
+}
 
 const CHAVE = 'reciclala:estado:v1';
-const CHAVE_MODO = 'reciclala:modo';
 
 function ler<T>(chave: string, padrao: T): T {
   try {
@@ -34,8 +45,14 @@ export class ErroEnvio extends Error {}
 
 interface Loja {
   estado: Estado;
-  modo: Modo;
-  setModo: (m: Modo) => void;
+  conta: Sessao | null;
+  entrando: boolean;
+  perfilAtivo: string | undefined;
+  visualAtivo: Visual;
+  entrar: (usuario: string, senha: string) => Promise<void>;
+  sair: () => Promise<void>;
+  podeConferir: boolean;
+  cadastrarAluno: (apelido: string) => Promise<NovoAluno>;
   podeEditar: boolean;
   carregando: boolean;
   simularFalha: boolean;
@@ -52,8 +69,37 @@ interface Loja {
 const Ctx = createContext<Loja | null>(null);
 
 export function ProvedorLoja({ children }: { children: ReactNode }) {
-  const [estado, despachar] = useReducer(reducer, undefined, carregar);
-  const [modo, setModoState] = useState<Modo>(() => ler<Modo>(CHAVE_MODO, 'representante'));
+  const [estado, reduzir] = useReducer(reducer, undefined, carregar);
+  const [conta, setConta] = useState<Sessao | null>(null);
+  const [entrando, setEntrando] = useState(true);
+  const contaRef = useRef<Sessao | null>(null);
+  function aplicarSessao(s: RespostaSessao) {
+    if (s.alunos?.length) reduzir({ tipo: 'sincronizar_alunos', alunos: s.alunos });
+    contaRef.current = s.conta;
+    setConta(s.conta);
+  }
+  useEffect(() => {
+    let vivo = true;
+    apiPiloto<RespostaSessao>('sessao').then(s => { if (vivo) aplicarSessao(s); }).catch(() => undefined)
+      .finally(() => { if (vivo) setEntrando(false); });
+    return () => { vivo = false; };
+  }, []);
+  const entrar = useCallback(async (usuario: string, senha: string) => {
+    aplicarSessao(await apiPiloto<RespostaSessao>('entrar', { usuario, senha }));
+  }, []);
+  const sair = useCallback(async () => {
+    await apiPiloto<RespostaSessao>('sair', {});
+    aplicarSessao({ conta: null });
+  }, []);
+  const cadastrarAluno = useCallback(async (apelido: string) => {
+    const atual = contaRef.current;
+    const novo = await apiPiloto<NovoAluno>('alunos', { apelido });
+    reduzir({ tipo: 'sincronizar_alunos', alunos: [novo.aluno] });
+    if (atual !== contaRef.current) throw new Error('A sessão mudou. Confira o novo perfil em Alunos.');
+    return novo;
+  }, []);
+  const perfilAtivo = conta?.alunoId;
+  const visualAtivo = perfilAtivo ? visualDoPerfil(estado, perfilAtivo) : VISUAL_PADRAO;
   const [simularFalha, setSimularFalha] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [aviso, setAviso] = useState('');
@@ -69,11 +115,6 @@ export function ProvedorLoja({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, []);
 
-  const setModo = useCallback((m: Modo) => {
-    setModoState(m);
-    gravar(CHAVE_MODO, m);
-  }, []);
-
   const temporizador = useRef<ReturnType<typeof setTimeout>>();
   const anunciar = useCallback((texto: string) => {
     setAviso('');
@@ -82,19 +123,28 @@ export function ProvedorLoja({ children }: { children: ReactNode }) {
     temporizador.current = setTimeout(() => setAviso(''), 7000);
   }, []);
 
-  const validar = useCallback((a: Acao) => aplicar(estadoRef.current, a).erro, []);
+  const validar = useCallback((a: Acao) => permite(contaRef.current, a)
+    ? aplicar(estadoRef.current, a).erro : 'Esta conta não pode realizar esta ação.', []);
+  const despachar = useCallback((a: Acao) => {
+    if (permite(contaRef.current, a)) reduzir(a);
+  }, []);
 
   const enviar = useCallback(async (a: Acao) => {
+    const autor = contaRef.current;
     await new Promise(r => setTimeout(r, 550));
+    if (autor !== contaRef.current || !permite(autor, a))
+      throw new Error('Esta conta não pode realizar esta ação.');
     if (falhaRef.current) throw new ErroEnvio('Sem conexão com o servidor da escola (simulado).');
     const r = aplicar(estadoRef.current, a);
     if (r.erro) throw new Error(r.erro);
-    despachar(a);
+    reduzir(a);
   }, []);
 
   const valor = useMemo<Loja>(
-    () => ({ estado, modo, setModo, podeEditar: modo === 'representante', carregando, simularFalha, setSimularFalha, validar, enviar, despachar, anunciar, aviso }),
-    [estado, modo, setModo, carregando, simularFalha, validar, enviar, anunciar, aviso],
+    () => ({ estado, conta, entrando, perfilAtivo, visualAtivo, entrar, sair, cadastrarAluno,
+      podeEditar: conta?.papel === 'representante', podeConferir: conta?.papel === 'professor',
+      carregando, simularFalha, setSimularFalha, validar, enviar, despachar, anunciar, aviso }),
+    [estado, conta, entrando, perfilAtivo, visualAtivo, entrar, sair, cadastrarAluno, carregando, simularFalha, validar, enviar, despachar, anunciar, aviso],
   );
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

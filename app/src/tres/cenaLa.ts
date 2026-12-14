@@ -1,208 +1,187 @@
-/**
- * Cena 3D do Lá (modelo/la.glb). Carregada sob demanda para não pesar o primeiro acesso.
- * - Ponteiro: o Lá vira o corpo e inclina o boné na direção do mouse/dedo.
- * - Rolagem: a distância rolada "arrasta" o clipe Caminhar; ao sair do hero ele gira e parte de costas.
- * - pular(): toca o clipe "Subir de fase" uma vez.
- */
 import {
-  AmbientLight, AnimationAction, AnimationMixer, Box3, CircleGeometry, Clock, Color, DirectionalLight, HemisphereLight,
-  LoopOnce, MathUtils, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+  AnimationMixer, CircleGeometry, DirectionalLight, Group, HemisphereLight, MathUtils,
+  Mesh, MeshBasicMaterial, OrthographicCamera, PMREMGenerator, Scene, SRGBColorSpace,
+  WebGLRenderer, type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export interface CenaLa {
-  /** progresso do hero (0 no topo, 1 quando o hero saiu) e deslocamento desde a última chamada, em px */
-  rolar(progresso: number, delta: number): void;
-  /** ponteiro normalizado: -1 a 1 em x e y */
+  rolar(progresso: number): void;
   apontar(x: number, y: number): void;
   pular(): void;
-  /** veste as peças pelos IDs do catálogo (nós com extras.cosmetico); as outras voltam à escala zero */
   vestir(ids: string[]): void;
   pausar(pausado: boolean): void;
   destruir(): void;
 }
 
-export async function criarCenaLa(canvas: HTMLCanvasElement, url: string, reduzido: () => boolean): Promise<CenaLa> {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.outputColorSpace = SRGBColorSpace;
-
-  const cena = new Scene();
-  const camera = new PerspectiveCamera(28, 1, 0.1, 50);
-  camera.position.set(0, 0.1, 6.4);
-  camera.lookAt(0, 0, 0);
-
-  cena.add(new HemisphereLight(new Color('#FFF8EA'), new Color('#7a2a22'), 1.6));
-  cena.add(new AmbientLight(0xffffff, 0.35));
-  const chave = new DirectionalLight(0xffffff, 2.4);
-  chave.position.set(3, 4, 5);
-  cena.add(chave);
-  const contra = new DirectionalLight(new Color('#FFD45A'), 1.4);
-  contra.position.set(-4, 2, -3);
-  cena.add(contra);
-
-  const gltf = await new GLTFLoader().loadAsync(url);
-  const modelo = gltf.scene;
-
-  // Normaliza: altura 2.4 unidades, pés no y = -1.2, centrado em x/z.
-  const caixa = new Box3().setFromObject(modelo);
-  const tamanho = caixa.getSize(new Vector3());
-  const centro = caixa.getCenter(new Vector3());
-  const escala = 2.4 / tamanho.y;
-  const pivo = new Object3D();
-  modelo.position.x -= centro.x;
-  modelo.position.z -= centro.z;
-  modelo.position.y += -caixa.min.y - 1.2 / escala; // pés em y = -1.2 depois da escala
-  pivo.add(modelo);
-  pivo.scale.setScalar(escala);
-  cena.add(pivo);
-
-  // Sombra de contato simples
-  const sombra = new Mesh(new CircleGeometry(0.75, 40), new MeshBasicMaterial({ color: '#201D25', transparent: true, opacity: 0.22, depthWrite: false }));
-  sombra.rotation.x = -Math.PI / 2;
-  sombra.position.y = -1.19;
-  sombra.scale.set(1, 0.55, 1);
-  cena.add(sombra);
-
-  // Grupos vestíveis do kit v3: começam com escala zero; vestir = escala 1, mantendo os pivôs originais.
-  const vestiveis: Object3D[] = [];
-  modelo.traverse(o => { if (typeof o.userData?.cosmetico === 'string') vestiveis.push(o); });
-
-  // Expressão: no modelo as pontas internas das sobrancelhas descem e o Lá parece bravo.
-  // Ergue as sobrancelhas e inclina as pontas internas para cima (cara de “bora!”, não de bronca).
-  const sobrancelhas: { o: Object3D; y: number; lado: number }[] = [];
-  modelo.traverse(o => {
-    if (o.name === 'Sobrancelha') sobrancelhas.push({ o, y: o.position.y, lado: Math.sign(o.position.x) || 1 });
+function liberar(raiz: Object3D) {
+  raiz.traverse(objeto => {
+    if (!(objeto instanceof Mesh)) return;
+    objeto.geometry.dispose();
+    const materiais = Array.isArray(objeto.material) ? objeto.material : [objeto.material];
+    for (const material of materiais) material.dispose();
   });
-  let surpresa = 0; // 0 a 1: sobe mais durante o pulo
-  function expressao(t: number) {
-    for (const s of sobrancelhas) {
-      s.o.position.y = s.y + 0.035 + surpresa * 0.05 + Math.max(0, Math.sin(t * 0.9)) ** 8 * 0.02;
-      s.o.rotation.z = -s.lado * (0.1 + surpresa * 0.08);
-    }
-  }
-  expressao(0);
+}
 
-  const corpo = modelo.getObjectByName('Corpo') ?? modelo;
-  const bone = modelo.getObjectByName('Bone');
-  const boneBase = bone ? bone.rotation.clone() : null;
-  const corpoBaseY = corpo.position.y;
+export async function criarCenaLa(canvas: HTMLCanvasElement, url: string, sinal: AbortSignal): Promise<CenaLa> {
+  const resposta = await fetch(url, { signal: sinal });
+  if (!resposta.ok) throw new Error('Falha ao baixar o modelo do Lá.');
+  const gltf = await new GLTFLoader().parseAsync(await resposta.arrayBuffer(), '');
+  const modelo = gltf.scene;
+  const cabeca = modelo.getObjectByName('Cabeca');
+  const corpo = modelo.getObjectByName('Corpo');
+  if (sinal.aborted || !cabeca || !corpo) {
+    liberar(modelo);
+    throw new Error('Cena indisponível.');
+  }
 
   const mixer = new AnimationMixer(modelo);
-  const clipe = (n: string) => gltf.animations.find(a => a.name === n);
-  const caminhar: AnimationAction | null = clipe('Caminhar') ? mixer.clipAction(clipe('Caminhar')!) : null;
-  const subir: AnimationAction | null = clipe('Subir de fase') ? mixer.clipAction(clipe('Subir de fase')!) : null;
-  if (caminhar) {
-    caminhar.play();
-    caminhar.paused = true; // tempo controlado pela rolagem
-    caminhar.setEffectiveWeight(0);
+  function acao(nome: string) {
+    const clipe = gltf.animations.find(a => a.name === nome);
+    if (!clipe) throw new Error('Clipe ausente: ' + nome);
+    const a = mixer.clipAction(clipe);
+    a.paused = true;
+    return a.play();
   }
-  if (subir) {
-    subir.setLoop(LoopOnce, 1);
-    subir.clampWhenFinished = false;
-  }
+  const chegada = acao('Chegada');
+  const respiro = acao('Respiro');
+  const passada = acao('Passada');
+  const salto = acao('Salto');
 
-  const alvo = { yaw: 0, pitch: 0, giro: 0, pesoCaminhar: 0 };
-  const atual = { yaw: 0, pitch: 0, giro: 0, pesoCaminhar: 0 };
-  let tempoCaminhar = 0;
-  let ultimaRolagem = 0;
-  let pausado = false;
-  let quadro = 0;
-  const relogio = new Clock();
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.outputColorSpace = SRGBColorSpace;
+  const cena = new Scene();
+  const camera = new OrthographicCamera(-2, 2, 2, -2, 0.1, 40);
+  camera.position.set(0, 2.9, 9.5);
+  camera.lookAt(0, 1.69, 0);
+  const palco = new Group();
+  palco.add(modelo);
+  cena.add(palco);
+  const luz = new DirectionalLight(0xfff4de, 1.82);
+  luz.position.set(-3, 5, 4);
+  const recorte = new DirectionalLight(0xffdda5, 2.6);
+  recorte.position.set(3, 4, -4);
+  cena.add(luz, recorte, new HemisphereLight(0xfff8ed, 0xffcfb5, 1.05));
+  const estudio = new RoomEnvironment();
+  const gerador = new PMREMGenerator(renderer);
+  const ambiente = gerador.fromScene(estudio, 0.032);
+  cena.environment = ambiente.texture;
+  cena.environmentIntensity = 0.44;
+  estudio.dispose();
+  gerador.dispose();
 
-  function redimensionar() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) {
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      // em telas estreitas, afasta a câmera para o Lá caber inteiro
-      camera.position.z = w / h < 0.9 ? 7.7 : 6.4;
-      camera.updateProjectionMatrix();
-    }
-  }
+  const pecas: Object3D[] = [];
+  modelo.traverse(o => {
+    if (typeof o.userData.cosmetico === 'string') pecas.push(o);
+  });
+  const sombra = new Mesh(new CircleGeometry(1, 64), new MeshBasicMaterial({
+    color: 0x572a26, transparent: true, opacity: 0.19, depthWrite: false,
+  }));
+  sombra.rotation.x = -Math.PI / 2;
+  sombra.position.y = -0.012;
+  cena.add(sombra);
 
-  function passo() {
-    const dt = Math.min(relogio.getDelta(), 0.05);
-    const t = relogio.elapsedTime;
-    const parado = reduzido();
-    redimensionar();
+  const tamanho = new ResizeObserver(() => {
+    const largura = canvas.clientWidth;
+    const altura = canvas.clientHeight;
+    if (!largura || !altura) return;
+    const aspecto = largura / altura;
+    const metade = Math.max(2.02, 1.72 / aspecto);
+    camera.left = -metade * aspecto;
+    camera.right = metade * aspecto;
+    camera.top = metade;
+    camera.bottom = -metade;
+    camera.updateProjectionMatrix();
+    renderer.setSize(largura, altura, false);
+  });
+  tamanho.observe(canvas);
 
-    const k = parado ? 1 : 1 - Math.pow(0.0015, dt); // amortecimento independente de fps
-    atual.yaw += (alvo.yaw - atual.yaw) * k;
-    atual.pitch += (alvo.pitch - atual.pitch) * k;
-    atual.giro += (alvo.giro - atual.giro) * k;
+  const alvo = { x: 0, y: 0, pagina: 0 };
+  let olharX = 0, olharY = 0, pagina = 0, caminhada = 0;
+  let tempo = 0, inicioSalto = -10, anterior = 0, quadro = 0;
+  let pausado = true;
+  const duracaoEntrada = chegada.getClip().duration;
+  const duracaoSalto = salto.getClip().duration;
+  const suave = MathUtils.smoothstep;
+  const amortecer = MathUtils.damp;
 
-    // o peso da caminhada some quando a rolagem para
-    if (performance.now() - ultimaRolagem > 180) alvo.pesoCaminhar = 0;
-    atual.pesoCaminhar += (alvo.pesoCaminhar - atual.pesoCaminhar) * (1 - Math.pow(0.02, dt));
-    if (caminhar) {
-      caminhar.setEffectiveWeight(parado ? 0 : atual.pesoCaminhar);
-      caminhar.time = tempoCaminhar % caminhar.getClip().duration;
-    }
+  const poseCabeca = cabeca.quaternion.clone();
+  const articulacao = cabeca;
+  const tronco = corpo;
+  function desenhar(agora: number) {
+    const dt = anterior ? Math.min(0.06, (agora - anterior) / 1000) : 0;
+    anterior = agora;
+    tempo += dt;
+    olharX = amortecer(olharX, alvo.x, 8, dt);
+    olharY = amortecer(olharY, alvo.y, 8, dt);
+    pagina = amortecer(pagina, alvo.pagina, 13, dt);
+    const andando = Math.min(1, Math.abs(alvo.pagina - pagina) * 50);
+    caminhada = amortecer(caminhada, andando, andando > caminhada ? 18 : 6, dt);
 
-    pivo.rotation.y = atual.yaw + atual.giro;
-    pivo.rotation.x = atual.pitch;
-    if (!parado) corpo.position.y = corpoBaseY + Math.sin(t * 2.2) * 0.02; // respiração
-    if (bone && boneBase) {
-      bone.rotation.z = boneBase.z - atual.yaw * 0.25;
-      bone.rotation.x = boneBase.x + atual.pitch * 0.6;
-    }
-    mixer.update(parado ? 0 : dt);
-    surpresa = subir?.isRunning() ? Math.min(1, surpresa + dt * 6) : Math.max(0, surpresa - dt * 3);
-    expressao(parado ? 0 : t);
-    sombra.scale.x = 1 - Math.abs(Math.sin(t * 2.2)) * 0.03;
+    // O tempo da passada é absoluto. Voltar ao mesmo trecho recupera o mesmo passo.
+    const pulando = tempo - inicioSalto;
+    const pesoSalto = suave(pulando, 0, 0.12) * (1 - suave(pulando, duracaoSalto - 0.18, duracaoSalto));
+    const pesoEntrada = (1 - suave(tempo, duracaoEntrada - 0.37, duracaoEntrada))
+      * (1 - pesoSalto) * (1 - suave(pagina, 0, 0.09));
+    const livre = 1 - pesoSalto - pesoEntrada;
+    salto.time = Math.min(pulando, duracaoSalto);
+    salto.setEffectiveWeight(pesoSalto);
+    chegada.time = Math.min(tempo, duracaoEntrada);
+    chegada.setEffectiveWeight(pesoEntrada);
+    passada.time = (pagina * 3.5 % 1) * passada.getClip().duration;
+    passada.setEffectiveWeight(caminhada * livre);
+    respiro.time = tempo % respiro.getClip().duration;
+    respiro.setEffectiveWeight((1 - caminhada) * livre);
+    mixer.update(0);
+
+    palco.rotation.y = -0.18 + olharX * 0.27 - pagina * 0.83;
+    palco.position.x = -0.35 * pagina + 0.36 * (1 - suave(tempo, 0, 0.95));
+    poseCabeca.copy(articulacao.quaternion);
+    articulacao.rotateY(olharX * 0.35);
+    articulacao.rotateX(olharY * 0.19);
+    const altura = Math.max(0, tronco.position.y - 0.02);
+    sombra.scale.set(1.06 - altura * 0.65, 0.57 - altura * 0.35, 1);
+    sombra.position.x = palco.position.x;
+    sombra.material.opacity = 0.2 - altura * 0.28;
     renderer.render(cena, camera);
-    if (!pausado && !parado) quadro = requestAnimationFrame(passo);
+    articulacao.quaternion.copy(poseCabeca);
+    quadro = requestAnimationFrame(desenhar);
   }
-
-  const iniciar = () => {
-    cancelAnimationFrame(quadro);
-    relogio.getDelta();
-    quadro = requestAnimationFrame(passo);
-  };
-  iniciar();
 
   return {
-    rolar(progresso, delta) {
-      if (reduzido()) return iniciar();
-      alvo.giro = MathUtils.clamp(progresso, 0, 1) * Math.PI * 0.95; // vira de costas ao sair do hero
-      if (Math.abs(delta) > 0) {
-        tempoCaminhar += Math.abs(delta) * 0.0016;
-        alvo.pesoCaminhar = 1;
-        ultimaRolagem = performance.now();
-      }
-      if (pausado) return;
-    },
+    rolar(f) { alvo.pagina = MathUtils.clamp(f, 0, 1); },
     apontar(x, y) {
-      if (reduzido()) return;
-      alvo.yaw = MathUtils.clamp(x, -1, 1) * 0.55;
-      alvo.pitch = MathUtils.clamp(y, -1, 1) * 0.14;
+      alvo.x = MathUtils.clamp(x, -1, 1);
+      alvo.y = MathUtils.clamp(y, -1, 1);
     },
     pular() {
-      if (!subir) return;
-      if (reduzido()) return iniciar();
-      subir.reset().setEffectiveWeight(1).fadeIn(0.08).play();
+      if (tempo - inicioSalto < duracaoSalto) return;
+      tempo = Math.max(tempo, duracaoEntrada);
+      inicioSalto = tempo;
     },
     vestir(ids) {
-      for (const o of vestiveis) o.scale.setScalar(ids.includes(o.userData.cosmetico) ? 1 : 0);
-      renderer.render(cena, camera);
+      for (const peca of pecas) {
+        peca.visible = ids.includes(peca.userData.cosmetico);
+        peca.scale.setScalar(peca.visible ? 1 : 0);
+      }
     },
-    pausar(p) {
-      pausado = p;
-      if (!p) iniciar();
-      else cancelAnimationFrame(quadro);
+    pausar(valor) {
+      if (pausado === valor) return;
+      pausado = valor;
+      cancelAnimationFrame(quadro);
+      anterior = 0;
+      if (!pausado) quadro = requestAnimationFrame(desenhar);
     },
     destruir() {
       cancelAnimationFrame(quadro);
+      tamanho.disconnect();
       mixer.stopAllAction();
+      mixer.uncacheRoot(modelo);
+      liberar(cena);
+      ambiente.dispose();
       renderer.dispose();
-      cena.traverse(o => {
-        const m = o as Mesh;
-        m.geometry?.dispose?.();
-        const mat = m.material as MeshBasicMaterial | MeshBasicMaterial[] | undefined;
-        (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(x => x.dispose());
-      });
     },
   };
 }

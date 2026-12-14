@@ -16,7 +16,17 @@ const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
  * Os pontos da turma (marcos) e o caixa em reais não mudam.
  */
 export function Armario() {
-  const { estado, enviar, despachar, anunciar, podeEditar } = useLoja();
+  const { perfilAtivo, entrando, conta } = useLoja();
+  if (!perfilAtivo) return <section className="pagina"><div className="cartao">
+    <h1 id="titulo-pagina" tabIndex={-1}>Guarda-roupa do Lá</h1>
+    <p>{entrando ? 'Verificando conta…' : conta ? 'O guarda-roupa está disponível para quem tem um perfil de aluno.' : 'Entre para provar, comprar e vestir as peças do seu Lá.'}</p>
+    {!entrando && !conta && <a className="btn btn-primario" href="#/entrar">Entrar</a>}
+  </div></section>;
+  return <ArmarioDoPerfil key={perfilAtivo} perfil={perfilAtivo} />;
+}
+
+function ArmarioDoPerfil({ perfil }: { perfil: string }) {
+  const { estado, enviar, anunciar, podeEditar } = useLoja();
   const [categoria, setCategoria] = useState<Slot>('roupa');
   const [provando, setProvando] = useState<Peca | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
@@ -24,7 +34,6 @@ export function Armario() {
   const manequim = useRef<SpriteControle>(null);
   const tempo = useRef<ReturnType<typeof setTimeout>>();
 
-  const perfil = estado.perfil;
   const nome = nomeDoAluno(estado, perfil) ?? 'Aluno';
   const conta = estado.contas[perfil];
   const saldo = saldoDoAluno(estado, perfil);
@@ -45,12 +54,6 @@ export function Armario() {
         tempo.current = setTimeout(() => manequim.current?.tocar('repouso'), ATLAS.clipes.pouso.segundos * 1000);
       } else manequim.current?.tocar('repouso');
     }, reduzido() ? 220 : ms * (clipe === 'corrida' ? 3 : 1));
-  }
-
-  function trocarPerfil(id: string) {
-    setProvando(null);
-    setAviso('');
-    despachar({ tipo: 'selecionar_perfil', aluno: id });
   }
 
   async function adquirir(p: Peca) {
@@ -100,12 +103,6 @@ export function Armario() {
       </div>
 
       <div className="armario-topo">
-        <label className="perfil-escolha">
-          <span>Perfil de demonstração</span>
-          <select value={perfil} onChange={e => trocarPerfil(e.target.value)} disabled={Boolean(ocupado)}>
-            {estado.alunos.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}
-          </select>
-        </label>
         <dl className="tres-numeros">
           <div className="carteira">
             <dt>Saldo de {nome}</dt>
@@ -168,8 +165,7 @@ export function Armario() {
                       <button type="button" aria-label={`Provar ${p.nome}`} aria-pressed={provando?.id === p.id} onClick={() => { setProvando(p); setAviso(''); animar('equipar'); }}>
                         Provar
                       </button>
-                      {podeEditar && (
-                        <button
+                      <button
                           type="button"
                           className="adquirir"
                           aria-label={`${texto} · ${p.nome}${tem ? '' : ` · ${preco} pontos`}`}
@@ -179,7 +175,6 @@ export function Armario() {
                         >
                           {ocupado === p.id ? (tem ? 'Vestindo…' : 'Comprando…') : texto}
                         </button>
-                      )}
                     </div>
                   </div>
                 </li>
@@ -187,18 +182,14 @@ export function Armario() {
             })}
           </ul>
           <p className="aviso-armario" role="status" aria-live="polite">{aviso}</p>
-          {podeEditar ? (
-            <button type="button" className="restaurar" disabled={Boolean(ocupado) || (!vestido[categoria] && !provando)} onClick={restaurar}>
-              Restaurar {SLOTS[categoria].toLowerCase()} originais
-            </button>
-          ) : (
-            <p className="nota">Na leitura coletiva dá para provar. Comprar e vestir fica com o representante.</p>
-          )}
+          <button type="button" className="restaurar" disabled={Boolean(ocupado) || (!vestido[categoria] && !provando)} onClick={restaurar}>
+            Restaurar {SLOTS[categoria].toLowerCase()} originais
+          </button>
         </div>
       </div>
       {podeEditar && <PrecosCampanha />}
       <p className="nota">
-        O Lá de {nome} é o que aparece no mapa da trilha. Pontos de peças são virtuais. Na escola, saldo e compras ficam no servidor, com cada compra aplicada uma única vez.
+        O Lá de {nome} aparece na abertura e no mapa da trilha. Pontos de peças são virtuais. Na escola, saldo e compras ficam no servidor, com cada compra aplicada uma única vez.
       </p>
     </section>
   );

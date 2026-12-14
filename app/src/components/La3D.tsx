@@ -1,104 +1,93 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CenaLa } from '../tres/cenaLa';
-import { useMidia } from '../state/loja';
+import { useLoja, useMidia } from '../state/loja';
+import { Sprite } from '../movimento/Sprite';
 
 const FALAS = ['Oi, eu sou o Lá!', 'Bora separar o reciclável!', 'Cada grama conta!', 'Próxima fase à vista!'];
 
-function suportaWebGL() {
-  try {
-    const c = document.createElement('canvas');
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Lá em 3D no hero. Segue o ponteiro, caminha conforme a rolagem e pula ao ser tocado.
- * Enquanto carrega (ou sem WebGL) mostra a pose de saudação em PNG, com o mesmo deslocamento de rolagem.
- */
 export function La3D({ secao }: { secao: React.RefObject<HTMLElement> }) {
+  const { perfilAtivo, visualAtivo, conta } = useLoja();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const palco = useRef<HTMLDivElement>(null);
   const cena = useRef<CenaLa | null>(null);
   const reduzido = useMidia('(prefers-reduced-motion: reduce)');
-  const reduzidoRef = useRef(reduzido);
-  reduzidoRef.current = reduzido;
-  const [estado, setEstado] = useState<'carregando' | 'pronto' | 'sem3d'>(() =>
-    suportaWebGL() && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'carregando' : 'sem3d',
-  );
+  const [pronto, setPronto] = useState(false);
+  // sem WebGL, ou se o modelo não carregar, o sprite com as peças do perfil assume
+  const [falhou, setFalhou] = useState(false);
   const [fala, setFala] = useState('Toque em mim!');
-  // O Lá do hero é o mascote da turma: visual original, sem as roupas de um aluno.
-  useEffect(() => {
-    if (estado === 'pronto') cena.current?.vestir([]);
-  }, [estado]);
 
-  // Carrega three.js e o modelo só quando o hero existe.
   useEffect(() => {
-    if (estado === 'sem3d' || !canvas.current) return;
-    let vivo = true;
-    import('../tres/cenaLa')
-      .then(m => m.criarCenaLa(canvas.current!, 'modelo/la.glb', () => reduzidoRef.current))
-      .then(c => {
-        if (!vivo) return c.destruir();
-        cena.current = c;
-        setEstado('pronto');
-      })
-      .catch(() => vivo && setEstado('sem3d'));
-    return () => {
-      vivo = false;
-      cena.current?.destruir();
-      cena.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (pronto) cena.current?.vestir(Object.values(visualAtivo));
+  }, [pronto, visualAtivo]);
 
-  // Rolagem (inclusive toque e teclado, pois usa a posição da página) e ponteiro.
   useEffect(() => {
-    let ultimoY = window.scrollY;
-    let agendado = false;
-    function aoRolar() {
-      if (agendado) return;
-      agendado = true;
-      requestAnimationFrame(() => {
-        agendado = false;
-        const s = secao.current;
-        if (!s) return;
-        const f = Math.min(1, Math.max(0, -s.getBoundingClientRect().top / s.offsetHeight));
-        const delta = window.scrollY - ultimoY;
-        ultimoY = window.scrollY;
-        // limites do guia: no máximo 28 px de deslocamento e 6° de inclinação
-        if (palco.current) palco.current.style.transform = reduzidoRef.current ? 'none' : `translateY(${-f * 28}px) rotate(${f * 6}deg)`;
-        cena.current?.rolar(f, delta);
-      });
+    const tela = canvas.current;
+    const hero = secao.current;
+    if (reduzido || !tela || !hero) return;
+    if (!window.WebGL2RenderingContext) { setFalhou(true); return; }
+    const abortar = new AbortController();
+    const { signal } = abortar;
+    let visivel = false;
+    let quadro = 0;
+    function atualizar() {
+      quadro = 0;
+      if (!hero || !tela) return;
+      const area = hero.getBoundingClientRect();
+      const percurso = Math.max(1, area.height - tela.clientHeight * 0.65);
+      cena.current?.rolar(Math.max(0, (64 - area.top) / percurso));
     }
-    function aoApontar(e: PointerEvent) {
-      const s = secao.current;
-      if (!s || !cena.current) return;
-      const r = s.getBoundingClientRect();
-      if (e.clientY < r.top || e.clientY > r.bottom) return;
-      const box = palco.current!.getBoundingClientRect();
-      const x = (e.clientX - (box.left + box.width / 2)) / (window.innerWidth / 2);
-      const y = (e.clientY - (box.top + box.height / 2)) / (window.innerHeight / 2);
+    function agendar() {
+      if (visivel && !quadro) quadro = requestAnimationFrame(atualizar);
+    }
+    function apontar(e: PointerEvent) {
+      if (!visivel || !cena.current || !tela) return;
+      const box = tela.getBoundingClientRect();
+      const x = (e.clientX - box.left - box.width / 2) / (box.width * 0.67);
+      const y = (e.clientY - box.top - box.height * 0.36) / (box.height * 0.67);
       cena.current.apontar(x, y);
     }
-    addEventListener('scroll', aoRolar, { passive: true });
-    addEventListener('pointermove', aoApontar, { passive: true });
-    aoRolar();
-    return () => {
-      removeEventListener('scroll', aoRolar);
-      removeEventListener('pointermove', aoApontar);
-    };
-  }, [secao]);
+    function centralizar() { cena.current?.apontar(0, 0); }
+    function pausar() {
+      cena.current?.pausar(!visivel || document.hidden);
+      agendar();
+    }
+    const obs = new IntersectionObserver(([entrada]) => {
+      visivel = entrada.isIntersecting;
+      pausar();
+    });
+    obs.observe(tela);
+    const opcoes = { signal, passive: true };
+    window.addEventListener('scroll', agendar, opcoes);
+    window.addEventListener('resize', agendar, opcoes);
+    window.addEventListener('blur', centralizar, opcoes);
+    hero.addEventListener('pointermove', apontar, opcoes);
+    hero.addEventListener('pointerdown', apontar, opcoes);
+    hero.addEventListener('pointerleave', centralizar, opcoes);
+    hero.addEventListener('pointercancel', centralizar, opcoes);
+    document.addEventListener('visibilitychange', pausar, opcoes);
+    tela.addEventListener('webglcontextlost', () => {
+      cena.current?.destruir();
+      cena.current = null;
+      setPronto(false);
+    }, opcoes);
 
-  // Pausa a renderização quando o hero sai da tela.
-  useEffect(() => {
-    const el = palco.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(([e]) => cena.current?.pausar(!e.isIntersecting));
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [estado]);
+    import('../tres/cenaLa')
+      .then(m => m.criarCenaLa(tela, 'modelo/la-hero.glb', signal))
+      .then(instancia => {
+        if (signal.aborted) return instancia.destruir();
+        cena.current = instancia;
+        setPronto(true);
+        pausar();
+      })
+      .catch(() => { if (!signal.aborted) { setPronto(false); setFalhou(true); } });
+    return () => {
+      abortar.abort();
+      cancelAnimationFrame(quadro);
+      obs.disconnect();
+      cena.current?.destruir();
+      cena.current = null;
+      setPronto(false);
+    };
+  }, [secao, reduzido]);
 
   function tocar() {
     cena.current?.pular();
@@ -110,15 +99,16 @@ export function La3D({ secao }: { secao: React.RefObject<HTMLElement> }) {
       <div className="halo" aria-hidden="true" />
       <img className="brilho b1" src="efeitos/brilho.svg" alt="" />
       <img className="brilho b2" src="efeitos/brilho.svg" alt="" />
-      <div ref={palco} className="la-palco">
-        {estado !== 'pronto' && (
-          <img className="hero-la" src="mascote/saudacao.png" width={512} height={512} alt="" />
-        )}
-        {estado !== 'sem3d' && <canvas ref={canvas} className={`la-canvas ${estado === 'pronto' ? 'visivel' : ''}`} aria-hidden="true" />}
-        <button type="button" className="la-toque" onClick={tocar} aria-label="Lá, a lixeira vermelha de boné e tênis. Toque ou aperte Enter para ele pular." />
+      <div className="la-palco">
+        {/* Enquanto o 3D carrega: a pose de saudação (~90 KB), não o atlas de sprites (~775 KB). */}
+        {!pronto && (reduzido || falhou
+          ? <Sprite className="hero-sprite" visual={visualAtivo} />
+          : <img className="hero-sprite hero-espera" src="mascote/saudacao.png" alt="" width={512} height={512} />)}
+        {!reduzido && <canvas ref={canvas} className={`la-canvas ${pronto ? 'visivel' : ''}`} aria-hidden="true" />}
+        <button type="button" className="la-toque" onClick={tocar}
+          aria-label={`Lá${perfilAtivo ? ` de ${conta?.nome}` : ' clássico'}. ${pronto ? 'Toque ou aperte Enter para ele pular.' : 'Toque para ver outra mensagem.'}`} />
       </div>
       <span className="adesivo" aria-live="polite" aria-atomic="true">{fala}</span>
-      {estado === 'carregando' && <span className="la-carregando">Carregando o Lá em 3D…</span>}
     </div>
   );
 }

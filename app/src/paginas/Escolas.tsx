@@ -15,7 +15,7 @@ const PROTEGE = [
 ] as const;
 
 const PERGUNTAS = [
-  ['Os alunos precisam criar conta?', 'Não. Há uma conta por turma, administrada por um representante. A turma inteira acompanha em modo de leitura. Na demonstração, os perfis Bia e Caio são fictícios.'],
+  ['Os alunos precisam criar conta?', 'A trilha coletiva pode ser vista sem entrar. Os perfis individuais guardam os visuais da Bia e do Caio. O representante registra coletas; a professora confere. Essas contas são fictícias no piloto.'],
   ['E se a turma pesar pouco de cada vez?', 'Tudo soma. Os pontos são calculados sobre o total de gramas confirmadas, então várias coletas pequenas chegam ao mesmo lugar que uma grande.'],
   ['O certificado vale como documento?', 'Na demonstração, é uma prévia com dados fictícios. A emissão oficial, com o nome da escola e do emissor, faz parte da integração com cada escola.'],
   ['Funciona no celular?', 'Sim. Peso registrado e próxima meta ficam à mão no celular, sem precisar percorrer a ilha inteira.'],

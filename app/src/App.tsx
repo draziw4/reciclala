@@ -5,10 +5,12 @@ import { Caixa } from './paginas/Caixa';
 import { Coletas } from './paginas/Coletas';
 import { CertificadoPagina, Conquistas } from './paginas/Conquistas';
 import { Entrada } from './paginas/Entrada';
+import { Entrar } from './paginas/Entrar';
 import { Trilha } from './paginas/Trilha';
 import { Escolas } from './paginas/Escolas';
 import { Cadastro } from './paginas/Cadastro';
 import { Armario } from './paginas/Armario';
+import { Alunos } from './paginas/Alunos';
 import { Rodape, SiteCabecalho } from './components/Site';
 import { useLoja } from './state/loja';
 import { LimiteDeFalha } from './components/Falha';
@@ -25,7 +27,8 @@ function useRota() {
 }
 
 function PainelDemo() {
-  const { simularFalha, setSimularFalha, despachar, anunciar } = useLoja();
+  const { simularFalha, setSimularFalha, despachar, anunciar, podeEditar } = useLoja();
+  if (!podeEditar) return null;
   return (
     <div className="rodape nao-imprimir">
       <details>
@@ -48,7 +51,7 @@ function PainelDemo() {
             Reiniciar demonstração
           </Botao>
           <p>
-            Tudo aqui é simulação local com dados fictícios, salva neste navegador. Autenticação, autorização, conferência real da pesagem e emissão oficial do certificado dependem da integração com a escola.
+            Contas fictícias de teste; coletas, caixa e guarda-roupas salvos neste navegador. Antes do uso na escola, os dados e as permissões precisam ser validados no servidor da escola.
           </p>
         </div>
       </details>
@@ -81,16 +84,18 @@ export function App() {
 
   let pagina;
   if (consulta?.includes('falha=1')) pagina = <Quebra />;
+  else if (caminho === 'entrar') pagina = <Entrar />;
   else if (caminho.startsWith('trilha')) pagina = <Trilha />;
   else if (caminho.startsWith('coletas')) pagina = <Coletas />;
   else if (caminho.startsWith('caixa')) pagina = <Caixa />;
+  else if (caminho === 'alunos') pagina = <Alunos />;
   else if (caminho.startsWith('armario')) pagina = <Armario />;
   else if (caminho.startsWith('conquistas')) pagina = <Conquistas />;
   else if (caminho.startsWith('certificado/')) pagina = <CertificadoPagina id={caminho.slice('certificado/'.length)} imprimir={consulta === 'imprimir'} />;
   else if (caminho.startsWith('cadastro')) pagina = <Cadastro />;
   else if (caminho.startsWith('escolas')) pagina = <Escolas />;
   else pagina = <Entrada secao={new URLSearchParams(consulta ?? '').get('s') ?? undefined} />;
-  const publica = caminho === '' || caminho.startsWith('cadastro') || caminho.startsWith('escolas');
+  const publica = caminho === '' || caminho === 'entrar' || caminho.startsWith('cadastro') || caminho.startsWith('escolas');
 
   return (
     <>

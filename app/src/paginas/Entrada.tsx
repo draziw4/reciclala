@@ -67,52 +67,54 @@ export function Entrada({ secao: alvo }: { secao?: string }) {
 
   return (
     <>
-      <section ref={secao} className="hero" aria-labelledby="titulo-pagina">
-        <div className="hero-texto">
-          <h1 tabIndex={-1} id="titulo-pagina">
-            A próxima fase começa na <em>coleta.</em>
-          </h1>
-          <p>Junte a turma, transforme recicláveis em pontos, avance pela ilha e decida em conjunto o que fazer com o que a venda render.</p>
-          <div className="linha-botoes hero-botoes">
-            {s.cadastrada && s.podeEditar ? (
-              <a className="btn btn-primario" href="#/coletas">Registrar coleta</a>
-            ) : s.cadastrada ? (
-              <>
-                <a className="btn btn-primario" href="#/trilha">
-                  Ver a trilha da turma <span aria-hidden="true">→</span>
-                </a>
-                <a className="btn btn-contorno" href="#/caixa">Ver extrato</a>
-              </>
-            ) : (
-              <>
-                <a className="btn btn-primario" href="#/trilha">
-                  Explorar a trilha <span aria-hidden="true">→</span>
-                </a>
-                <a className="btn btn-contorno" href="#/cadastro">Cadastrar minha turma</a>
-              </>
-            )}
+      <section ref={secao} className="hero-percurso" aria-labelledby="titulo-pagina">
+        <div className="hero">
+          <div className="hero-texto">
+            <h1 tabIndex={-1} id="titulo-pagina">
+              A próxima fase começa na <em>coleta.</em>
+            </h1>
+            <p>Junte a turma, transforme recicláveis em pontos, avance pela ilha e decida em conjunto o que fazer com o que a venda render.</p>
+            <div className="linha-botoes hero-botoes">
+              {s.cadastrada && s.podeEditar ? (
+                <a className="btn btn-primario" href="#/coletas">Registrar coleta</a>
+              ) : s.cadastrada ? (
+                <>
+                  <a className="btn btn-primario" href="#/trilha">
+                    Ver a trilha da turma <span aria-hidden="true">→</span>
+                  </a>
+                  <a className="btn btn-contorno" href="#/caixa">Ver extrato</a>
+                </>
+              ) : (
+                <>
+                  <a className="btn btn-primario" href="#/trilha">
+                    Explorar a trilha <span aria-hidden="true">→</span>
+                  </a>
+                  <a className="btn btn-contorno" href="#/cadastro">Cadastrar minha turma</a>
+                </>
+              )}
+            </div>
+            <a className="placar-hero" href="#/trilha" aria-label={`${s.turma}${!s.cadastrada ? ', demonstração' : ''}${s.cadastrada && !s.podeEditar ? ', modo leitura' : ''}: ${s.prox ? `${s.pts} de ${s.prox.points} pontos, faltam ${s.prox.points - s.pts} para ${s.prox.name}` : 'trilha concluída'}. Abrir a trilha.`}>
+              <span className="placar-turma">
+                {s.turma}
+                {!s.cadastrada && <small>demonstração</small>}
+                {s.cadastrada && !s.podeEditar && <small>modo leitura</small>}
+              </span>
+              {s.prox ? (
+                <>
+                  <span className="placar-linha">
+                    <b className="num">{s.pts.toLocaleString('pt-BR')} de {formatarPontos(s.prox.points)}</b>
+                    <span className="placar-falta num">faltam {s.prox.points - s.pts}</span>
+                  </span>
+                  <span className="placar-barra" aria-hidden="true"><span style={{ width: `${Math.min(100, (s.pts / s.prox.points) * 100)}%` }} /></span>
+                  <span className="placar-linha">próximo marco: {s.prox.name}</span>
+                </>
+              ) : (
+                <span className="placar-linha"><b>Trilha concluída</b><span>{s.fase}</span></span>
+              )}
+            </a>
           </div>
-          <a className="placar-hero" href="#/trilha" aria-label={`${s.turma}${!s.cadastrada ? ', demonstração' : ''}${s.cadastrada && !s.podeEditar ? ', modo leitura' : ''}: ${s.prox ? `${s.pts} de ${s.prox.points} pontos, faltam ${s.prox.points - s.pts} para ${s.prox.name}` : 'trilha concluída'}. Abrir a trilha.`}>
-            <span className="placar-turma">
-              {s.turma}
-              {!s.cadastrada && <small>demonstração</small>}
-              {s.cadastrada && !s.podeEditar && <small>modo leitura</small>}
-            </span>
-            {s.prox ? (
-              <>
-                <span className="placar-linha">
-                  <b className="num">{s.pts.toLocaleString('pt-BR')} de {formatarPontos(s.prox.points)}</b>
-                  <span className="placar-falta num">faltam {s.prox.points - s.pts}</span>
-                </span>
-                <span className="placar-barra" aria-hidden="true"><span style={{ width: `${Math.min(100, (s.pts / s.prox.points) * 100)}%` }} /></span>
-                <span className="placar-linha">próximo marco: {s.prox.name}</span>
-              </>
-            ) : (
-              <span className="placar-linha"><b>Trilha concluída</b><span>{s.fase}</span></span>
-            )}
-          </a>
+          <La3D secao={secao} />
         </div>
-        <La3D secao={secao} />
       </section>
 
       <div className="faixa" aria-hidden="true">

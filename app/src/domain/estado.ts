@@ -161,6 +161,7 @@ export type Acao =
   | { tipo: 'retirar'; aluno: string; slot: Slot }
   | { tipo: 'selecionar_perfil'; aluno: string }
   | { tipo: 'definir_preco'; item: string; preco: number }
+  | { tipo: 'sincronizar_alunos'; alunos: Aluno[] }
   | { tipo: 'reiniciar' }
   | { tipo: 'substituir'; estado: Estado };
 
@@ -355,6 +356,8 @@ export function aplicar(e: Estado, a: Acao): Resultado {
           ...base,
           taxa: e.taxa,
           precos: e.precos,
+          alunos: e.alunos,
+          contas: Object.fromEntries(e.alunos.map(aluno => [aluno.id, contaVazia()])),
           turma: { nome, escola: c.escola.trim(), emissor: c.responsavel.trim(), cidade: c.cidade.trim(), uf: c.uf, contato: c.contato.trim(), cadastradaEm: a.agora },
           projetos: c.projeto ? [{ id: 'projeto-1', nome: c.projeto.nome.trim() || 'Projeto da turma', metaCentavos: c.projeto.metaCentavos }] : base.projetos,
         },
@@ -395,8 +398,20 @@ export function aplicar(e: Estado, a: Acao): Resultado {
       if (!Number.isInteger(a.preco) || a.preco < 1 || a.preco > 100000) return falha(e, 'Use um número inteiro de pontos, de 1 a 100.000.');
       return { estado: { ...e, precos: { ...e.precos, [a.item]: a.preco } } };
     }
+    case 'sincronizar_alunos': {
+      const existentes = new Set(e.alunos.map(aluno => aluno.id));
+      const novos = a.alunos.filter(aluno => {
+        if (existentes.has(aluno.id)) return false;
+        existentes.add(aluno.id);
+        return true;
+      });
+      if (!novos.length) return { estado: e };
+      return { estado: { ...e, alunos: [...e.alunos, ...novos],
+        contas: { ...e.contas, ...Object.fromEntries(novos.map(aluno => [aluno.id, contaVazia()])) } } };
+    }
     case 'reiniciar':
-      return { estado: estadoInicial() };
+      return { estado: { ...estadoInicial(), alunos: e.alunos,
+        contas: Object.fromEntries(e.alunos.map(aluno => [aluno.id, contaVazia()])) } };
     case 'substituir':
       return { estado: a.estado };
   }
