@@ -1,0 +1,12 @@
+<!-- @dsCard group="Trilha" height=200 -->
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Progresso — prévia</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap"></head>
+<body>
+<div id="raiz" class="rl-col"></div>
+<script>
+  var E = window.Reciclala, R = React, h = R.createElement;
+  ReactDOM.createRoot(document.getElementById('raiz')).render(h(R.Fragment,null,h(E.Progresso,{pontos:120,proximo:{nome:'Oficina solar',pontos:200}}),h(E.Progresso,{pontos:500})));
+</script>
+</body>
+</html>

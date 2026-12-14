@@ -1,0 +1,12 @@
+# Dependências e builds
+node_modules/
+app/dist/
+*.tsbuildinfo
+.vite/
+
+# Sistema e editores
+.DS_Store
+*.log
+
+# Configuração local do Claude Code (pode conter permissões pessoais)
+.claude/settings.local.json

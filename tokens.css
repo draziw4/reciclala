@@ -1,0 +1,23 @@
+:root {
+  --radiante: #FF4438;
+  --acao: #BD281F;
+  --tinta: #201D25;
+  --papel: #FFF8EA;
+  --sol: #FFD45A;
+  --folha: #B9E969;
+  --agua: #98EBE7;
+  --apoio: #655C62;
+  --titulo: "Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --texto: "DM Sans", system-ui, sans-serif;
+  --espaco-4: 4px;
+  --espaco-8: 8px;
+  --espaco-12: 12px;
+  --espaco-16: 16px;
+  --espaco-24: 24px;
+  --espaco-32: 32px;
+  --espaco-48: 48px;
+  --espaco-64: 64px;
+  --raio-campo: 12px;
+  --raio-cartao: 20px;
+  --sombra-botao: 3px 3px 0 var(--tinta);
+}

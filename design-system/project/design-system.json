@@ -1,0 +1,170 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-10T16:26:09.035Z"
+  },
+  "title": "Reciclalá design system",
+  "namespace": "Reciclala",
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18"
+    },
+    {
+      "name": "react-dom",
+      "version": "18"
+    }
+  ],
+  "sections": {},
+  "groups": [
+    "Mascote",
+    "Marca",
+    "Mapa",
+    "Efeitos"
+  ],
+  "assetGroups": {
+    "Mascote": {
+      "name": "Mascote",
+      "tile": "m",
+      "order": [
+        "saudacao.png",
+        "frente.png",
+        "costas.png",
+        "passo-esquerdo.png",
+        "passo-direito.png",
+        "salto.png"
+      ],
+      "files": {
+        "saudacao.png": {
+          "name": "saudacao.png",
+          "blob": "b3d57c2e85c5037697340eeda583ff26",
+          "size": 347440,
+          "type": "image/png"
+        },
+        "frente.png": {
+          "name": "frente.png",
+          "blob": "8cffa749bf73687e419a89a291273de4",
+          "size": 339112,
+          "type": "image/png"
+        },
+        "costas.png": {
+          "name": "costas.png",
+          "blob": "8b5012e68be0c717a72e32cb350e6176",
+          "size": 315355,
+          "type": "image/png"
+        },
+        "passo-esquerdo.png": {
+          "name": "passo-esquerdo.png",
+          "blob": "5fd1fa63c003614b4d21a9307dfe04e4",
+          "size": 344380,
+          "type": "image/png"
+        },
+        "passo-direito.png": {
+          "name": "passo-direito.png",
+          "blob": "91f993dd6f6887162b983144b329fa3a",
+          "size": 341451,
+          "type": "image/png"
+        },
+        "salto.png": {
+          "name": "salto.png",
+          "blob": "c3c2ca74a7f12e82ebff9ef7d5afd591",
+          "size": 348661,
+          "type": "image/png"
+        }
+      }
+    },
+    "Marca": {
+      "name": "Marca",
+      "tile": "s",
+      "order": [
+        "avatar.svg"
+      ],
+      "files": {
+        "avatar.svg": {
+          "name": "avatar.svg",
+          "blob": "b351b6e07ab15ba6c1ebe2afe916cee9",
+          "size": 778,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Mapa": {
+      "name": "Mapa",
+      "tile": "l",
+      "order": [
+        "ilha-desktop.webp",
+        "ilha-celular.webp",
+        "marco-concluido.svg",
+        "marco-atual.svg",
+        "marco-futuro.svg"
+      ],
+      "files": {
+        "ilha-desktop.webp": {
+          "name": "ilha-desktop.webp",
+          "blob": "9d0721eceafce73303638c4241bf4ded",
+          "size": 404822,
+          "type": "image/webp"
+        },
+        "ilha-celular.webp": {
+          "name": "ilha-celular.webp",
+          "blob": "f658bce63cd72dc8dddf207a46aa5c30",
+          "size": 257382,
+          "type": "image/webp"
+        },
+        "marco-concluido.svg": {
+          "name": "marco-concluido.svg",
+          "blob": "10f5a6a3b58c3ad7ef50d2593ff40f63",
+          "size": 337,
+          "type": "image/svg+xml"
+        },
+        "marco-atual.svg": {
+          "name": "marco-atual.svg",
+          "blob": "d67ec37799579bb96355c07824b55a1a",
+          "size": 304,
+          "type": "image/svg+xml"
+        },
+        "marco-futuro.svg": {
+          "name": "marco-futuro.svg",
+          "blob": "9ccf1ffff5ae291882de21757bd118e3",
+          "size": 428,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Efeitos": {
+      "name": "Efeitos",
+      "tile": "s",
+      "order": [
+        "brilho.svg",
+        "medalha.svg"
+      ],
+      "files": {
+        "brilho.svg": {
+          "name": "brilho.svg",
+          "blob": "2b678a4cac41bf9e135101b734d9d97b",
+          "size": 176,
+          "type": "image/svg+xml"
+        },
+        "medalha.svg": {
+          "name": "medalha.svg",
+          "blob": "4a6a866d65be8ed1790258f2984928eb",
+          "size": 557,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-12-10T16:43:52Z",
+    "via": "Claude Code",
+    "note": "Botao: animação de desenho animado (gelatina, achatada, quique e puf)"
+  }
+}
