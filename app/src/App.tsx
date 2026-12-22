@@ -12,6 +12,7 @@ import { Cadastro } from './paginas/Cadastro';
 import { Armario } from './paginas/Armario';
 import { Alunos } from './paginas/Alunos';
 import { Rodape, SiteCabecalho } from './components/Site';
+import { LaCorredor } from './components/LaCorredor';
 import { useLoja } from './state/loja';
 import { LimiteDeFalha } from './components/Falha';
 import { tituloDaRota } from './titulos';
@@ -115,6 +116,7 @@ export function App() {
         {!publica && <PainelDemo />}
       </div>
       <Rodape />
+      <LaCorredor />
       <div className="aviso-vivo" role="status" aria-live="polite">
         {aviso}
       </div>

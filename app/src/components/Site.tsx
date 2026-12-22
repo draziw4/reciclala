@@ -1,3 +1,4 @@
+import { BotaoCorredor } from './LaCorredor';
 import { useEffect, useRef, useState } from 'react';
 import { irPara } from '../paginas/Entrada';
 import { useLoja } from '../state/loja';
@@ -128,6 +129,7 @@ export function Rodape() {
       <p className="rodape-legal">
         © {ano} Reciclalá · Protótipo demonstrativo com dados fictícios. Autenticação, conferência e emissão oficial dependem da integração com cada escola.
       </p>
+      <BotaoCorredor />
     </footer>
   );
 }

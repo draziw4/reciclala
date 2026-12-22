@@ -879,3 +879,9 @@ p, dd, li, summary { text-wrap: pretty; }
 /* Auditoria: foco depois da conferência e espera leve do hero */
 .coleta:focus, #fase-nome:focus { outline: 3px solid var(--tinta); outline-offset: 4px; border-radius: 12px; }
 .la-palco .hero-espera { height: auto; object-fit: contain; }
+
+/* ---------- Lá corre atrás do cursor ---------- */
+/* Os pés ficam em 89,5% do quadro: o recuo encosta o tênis na base da janela. */
+.la-corredor { position: fixed; left: 0; bottom: -7px; z-index: 25; pointer-events: none; will-change: transform; }
+.la-corredor .sprite { width: 100%; filter: drop-shadow(0 0 1px var(--papel)) drop-shadow(0 2px 1px #201D2544); }
+.corredor-botao { display: block; min-height: 44px; margin: 0 auto; padding: 0 var(--margem) var(--espaco-48); border: 0; background: none; color: var(--papel); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
