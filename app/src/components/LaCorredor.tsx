@@ -80,7 +80,8 @@ function Corredor() {
 
     function passo(agora: number) {
       raf = 0;
-      const dt = Math.min(0.05, (agora - antes) / 1000);
+      // Tempo real entre quadros: em máquina lenta ele pula quadros, mas não fica para trás.
+      const dt = Math.min(0.25, Math.max(0, agora - antes) / 1000);
       antes = agora;
       // Com o cursor já ao alcance, ele não recua: só se vira para olhar.
       const perto = Math.abs(cursor! - x) <= DISTANCIA;
@@ -88,6 +89,8 @@ function Corredor() {
       const distancia = Math.abs(falta);
       if (distancia < 1) {
         andando = false;
+        x += falta; // encosta no ponto exato
+        posicionar();
         boneco.current?.tocar('repouso', face);
         return;
       }
