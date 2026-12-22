@@ -41,3 +41,7 @@ Tudo usa dados fictícios: a Turma 2º B da Escola Exemplo. Autenticação, conf
 ## Origem
 
 O projeto partiu de um kit de briefing com direção de arte, regras da campanha e assets ([`CLAUDE.md`](CLAUDE.md), [`LEIA-ME.md`](LEIA-ME.md) e a prancha de referência). A implementação foi feita com o Claude Code.
+
+## Licença
+
+O código usa a licença [MIT](LICENSE). O nome Reciclalá, o mascote Lá e toda a arte têm [direitos reservados](LICENSE-ARTE.md).
