@@ -36,7 +36,7 @@ function MarcoAtual({ numero }: { numero: number }) {
       <circle cx="32" cy="35" r="25" fill="#201D25" />
       <circle cx="32" cy="30" r="27" fill="none" stroke="#FFF8EA" strokeWidth="4" />
       <circle cx="32" cy="30" r="22" fill="#FFD45A" stroke="#201D25" strokeWidth="3" />
-      <text x="32" y="38" textAnchor="middle" fontSize="24" fontWeight="800" fill="#201D25" fontFamily="Bricolage Grotesque, system-ui">{numero}</text>
+      <text x="32" y="38" textAnchor="middle" fontSize="24" fontWeight="800" fill="#201D25" fontFamily="var(--titulo)">{numero}</text>
     </svg>
   );
 }

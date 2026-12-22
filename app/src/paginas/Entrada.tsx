@@ -93,7 +93,7 @@ export function Entrada({ secao: alvo }: { secao?: string }) {
                 </>
               )}
             </div>
-            <a className="placar-hero" href="#/trilha" aria-label={`${s.turma}${!s.cadastrada ? ', demonstração' : ''}${s.cadastrada && !s.podeEditar ? ', modo leitura' : ''}: ${s.prox ? `${s.pts} de ${s.prox.points} pontos, faltam ${s.prox.points - s.pts} para ${s.prox.name}` : 'trilha concluída'}. Abrir a trilha.`}>
+            <a className="placar-hero" href="#/trilha">
               <span className="placar-turma">
                 {s.turma}
                 {!s.cadastrada && <small>demonstração</small>}
@@ -111,6 +111,7 @@ export function Entrada({ secao: alvo }: { secao?: string }) {
               ) : (
                 <span className="placar-linha"><b>Trilha concluída</b><span>{s.fase}</span></span>
               )}
+              <span className="sr-only">Abrir a trilha</span>
             </a>
           </div>
           <La3D secao={secao} />

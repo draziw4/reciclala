@@ -20,7 +20,7 @@ Uma turma de escola transforma o peso dos recicláveis em progresso numa trilha 
 
 ## Stack
 
-React 18, TypeScript, Vite 6, Vitest, three.js e Blender. Não há backend: os dados da demonstração ficam no `localStorage`.
+React 18, TypeScript, Vite 6, Vitest, Playwright, axe, three.js e Blender. Não há backend: os dados da demonstração ficam no `localStorage`.
 
 ## Executar
 
@@ -29,6 +29,7 @@ cd app
 npm install
 npm run dev     # http://localhost:5173
 npm test        # critérios de aceite
+npm run test:e2e # fluxo completo e acessibilidade, no Chrome instalado
 ```
 
 Os detalhes, o roteiro de teste manual e as contas fictícias de demonstração estão em [`app/README.md`](app/README.md).

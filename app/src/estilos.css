@@ -229,9 +229,9 @@ nav a[aria-current='page'] { background: var(--tinta); color: var(--papel); }
 .marco img, .marco svg { width: 100%; display: block; }
 .marco.ativo img, .marco.ativo svg { filter: drop-shadow(0 0 0 var(--papel)); transform: scale(1.12); }
 @media (min-width: 768px) { .marco { width: 6%; } }
-.jogador { position: absolute; transform: translate(-50%, -89.5%); width: 18%; z-index: 2; pointer-events: none; }
+.jogador { position: absolute; transform: translate(-50%, -89.5%); width: 18%; aspect-ratio: 1; z-index: 2; pointer-events: none; }
 @media (min-width: 768px) { .jogador { width: 13%; } }
-.jogador .sprite { width: 100%; filter: drop-shadow(0 2px 1px #201D2544); }
+.jogador .sprite { position: absolute; top: 0; left: 0; width: 100%; filter: drop-shadow(0 2px 1px #201D2544); }
 .jogador::before { content: ""; position: absolute; left: 32%; width: 36%; bottom: 8%; height: 6%; border-radius: 50%; background: #1d33274d; transform: scale(var(--sombra-esc, 1)); }
 .jogador.impacto::after { content: ""; position: absolute; inset: auto 16% 7%; height: 8%; border: 3px solid #fff3b2; border-radius: 50%; animation: aneis .32s ease-out both; }
 @keyframes aneis { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.45); opacity: 0; } }
@@ -801,7 +801,8 @@ p, dd, li, summary { text-wrap: pretty; }
 @keyframes tremor { 0% { translate: 0 0; } 25% { translate: 0 4px; } 55% { translate: 0 -2px; } 80% { translate: 0 1px; } 100% { translate: 0 0; } }
 @keyframes chamar { from { transform: scale(1); filter: drop-shadow(0 0 0 #FFD45A); } to { transform: scale(1.18); filter: drop-shadow(0 0 6px #FFD45A); } }
 .marco-liberada { z-index: 2; }
-.jogador-toque { pointer-events: auto; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 40%; }
+/* o toque para acima dos pés: o marco sob o Lá continua clicável */
+.jogador-toque { pointer-events: auto; position: relative; display: block; width: 100%; height: 74%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 40%; }
 .jogador-toque:disabled { cursor: default; }
 .jogador-toque:focus-visible { outline: 3px solid var(--papel); box-shadow: 0 0 0 6px var(--tinta); }
 .ilha-hud { position: absolute; top: 10px; right: 10px; z-index: 5; }

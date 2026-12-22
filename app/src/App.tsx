@@ -14,6 +14,7 @@ import { Alunos } from './paginas/Alunos';
 import { Rodape, SiteCabecalho } from './components/Site';
 import { useLoja } from './state/loja';
 import { LimiteDeFalha } from './components/Falha';
+import { tituloDaRota } from './titulos';
 
 function useRota() {
   const ler = () => location.hash.replace(/^#\/?/, '');
@@ -69,6 +70,8 @@ export function App() {
   const { aviso } = useLoja();
   const primeira = useRef(true);
   const [caminho, consulta] = rota.split('?');
+
+  useEffect(() => { document.title = tituloDaRota(caminho); }, [caminho]);
 
   // Ao trocar de tela, leva o foco ao título (ordem de leitura previsível).
   useEffect(() => {
